@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APAS 제품 인증 테스트</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#352b21;font:17px/1.6 system-ui,sans-serif}main{max-width:32rem;margin:5vh auto;padding:1.5rem}h1{font-size:1.8rem;margin:.2em 0}small{color:#785519;font-weight:700}form,details{background:white;border:1px solid #ded7c8;border-radius:12px;padding:1.2rem;margin:1rem 0}label,button,input{display:block;width:100%}input,button{font:inherit;padding:.65em;border-radius:6px}input{border:1px solid #887e70;margin:.4em 0 .8em}button{background:#574016;color:white;border:0;cursor:pointer}img{display:block;width:min(100%,240px);margin:1em auto}summary{cursor:pointer}output{display:block;font-weight:650}output:not(:empty){margin-top:1rem}a{color:#604516}
+</style>
+<main><small>APAS GOLD · 데모</small><h1>제품 인증 테스트</h1>
+<p>샘플 번호로 인증 과정을 체험하세요. 실제 제품 인증에는 사용할 수 없습니다.</p>
+<form id="verify"><label for="code">제품 인증번호</label><input id="code" required maxlength="60" placeholder="예: APAS-DEMO-001" autocomplete="off" spellcheck="false"><button>인증번호 확인</button><output id="result" role="status" aria-live="polite"></output></form>
+<details id="sample" open><summary>휴대폰으로 샘플 QR 찍기</summary>
+<img src="sample.png" width="240" height="240" style="height:auto" alt="APAS-DEMO-001 인증 페이지를 여는 샘플 QR">
+<p>휴대폰 카메라로 찍으면 번호가 자동 입력됩니다. 휴대폰에서 이 페이지를 보고 있다면 <a href="?code=APAS-DEMO-001">샘플 번호로 열기</a>를 누르세요.</p>
+<p>등록 번호는 <strong>APAS-DEMO-001</strong>입니다. 다른 번호로 미등록 결과도 확인할 수 있습니다. 재조회 기록은 이 브라우저에만 저장됩니다.</p></details></main>
+<script>
+const input = document.querySelector('#code');
+const result = document.querySelector('#result');
+const sample = 'APAS-DEMO-001';
+const scanned = new URLSearchParams(location.search).get('code');
+if (scanned) {
+  input.value = scanned.slice(0,60);
+  document.querySelector('#sample').open = false;
+}
+input.addEventListener('input', () => { result.textContent = ''; });
+document.querySelector('#verify').addEventListener('submit', event => {
+  event.preventDefault();
+  if (input.value.trim().toUpperCase() !== sample) {
+    result.textContent = '등록되지 않은 테스트 번호입니다.';
+    return;
+  }
+  try {
+    const key = 'apas-demo-lookup-v1';
+    const seen = localStorage.getItem(key);
+    localStorage.setItem(key,'seen');
+    result.textContent = seen ? '등록된 테스트 번호입니다. 이 브라우저에서 이미 조회했습니다.' : '등록된 테스트 번호입니다. 이 브라우저에서 처음 조회했습니다.';
+  } catch {
+    result.textContent = '등록된 테스트 번호입니다. 브라우저에서 조회 기록을 저장할 수 없습니다.';
+  }
+});
+</script>
+</html>
