@@ -1,41 +1,551 @@
-<!doctype html>
-<html lang="ko">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>APAS 제품 인증 테스트</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#352b21;font:17px/1.6 system-ui,sans-serif}main{max-width:32rem;margin:5vh auto;padding:1.5rem}h1{font-size:1.8rem;margin:.2em 0}small{color:#785519;font-weight:700}form,details{background:white;border:1px solid #ded7c8;border-radius:12px;padding:1.2rem;margin:1rem 0}label,button,input{display:block;width:100%}input,button{font:inherit;padding:.65em;border-radius:6px}input{border:1px solid #887e70;margin:.4em 0 .8em}button{background:#574016;color:white;border:0;cursor:pointer}img{display:block;width:min(100%,240px);margin:1em auto}summary{cursor:pointer}output{display:block;font-weight:650}output:not(:empty){margin-top:1rem}a{color:#604516}
-</style>
-<main><small>APAS GOLD · 데모</small><h1>제품 인증 테스트</h1>
-<p>샘플 번호로 인증 과정을 체험하세요. 실제 제품 인증에는 사용할 수 없습니다.</p>
-<form id="verify"><label for="code">제품 인증번호</label><input id="code" required maxlength="60" placeholder="예: APAS-DEMO-001" autocomplete="off" spellcheck="false"><button>인증번호 확인</button><output id="result" role="status" aria-live="polite"></output></form>
-<details id="sample" open><summary>휴대폰으로 샘플 QR 찍기</summary>
-<img src="sample.png" width="240" height="240" style="height:auto" alt="APAS-DEMO-001 인증 페이지를 여는 샘플 QR">
-<p>휴대폰 카메라로 찍으면 번호가 자동 입력됩니다. 휴대폰에서 이 페이지를 보고 있다면 <a href="?code=APAS-DEMO-001">샘플 번호로 열기</a>를 누르세요.</p>
-<p>등록 번호는 <strong>APAS-DEMO-001</strong>입니다. 다른 번호로 미등록 결과도 확인할 수 있습니다. 재조회 기록은 이 브라우저에만 저장됩니다.</p></details></main>
-<script>
-const input = document.querySelector('#code');
-const result = document.querySelector('#result');
-const sample = 'APAS-DEMO-001';
-const scanned = new URLSearchParams(location.search).get('code');
-if (scanned) {
-  input.value = scanned.slice(0,60);
-  document.querySelector('#sample').open = false;
-}
-input.addEventListener('input', () => { result.textContent = ''; });
-document.querySelector('#verify').addEventListener('submit', event => {
-  event.preventDefault();
-  if (input.value.trim().toUpperCase() !== sample) {
-    result.textContent = '등록되지 않은 테스트 번호입니다.';
-    return;
-  }
-  try {
-    const key = 'apas-demo-lookup-v1';
-    const seen = localStorage.getItem(key);
-    localStorage.setItem(key,'seen');
-    result.textContent = seen ? '등록된 테스트 번호입니다. 이 브라우저에서 이미 조회했습니다.' : '등록된 테스트 번호입니다. 이 브라우저에서 처음 조회했습니다.';
-  } catch {
-    result.textContent = '등록된 테스트 번호입니다. 브라우저에서 조회 기록을 저장할 수 없습니다.';
-  }
-});
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8"/>
+    <title>Apas Gold</title>
+<meta content="" name="description"/>
+<meta content="" name="keywords"/>
+    <meta content="" name="author"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta content="IE=9" http-equiv="x-ua-compatible"/>
+    <link href="stylesheets/font-awesome.css" rel="stylesheet"/>
+   <link href="stylesheets/menu.css" rel="stylesheet"/>
+    <link href="stylesheets/flat-ui-slider.css" rel="stylesheet"/>
+    <link href="stylesheets/base.css" rel="stylesheet"/>
+    <link href="stylesheets/skeleton.css" rel="stylesheet"/>
+    <link href="stylesheets/landings.css" rel="stylesheet"/>
+    <link href="stylesheets/main.css" rel="stylesheet"/>
+    <link href="stylesheets/landings_layouts.css" rel="stylesheet"/>
+    <link href="stylesheets/lightbox.css" rel="stylesheet"/>
+    <link href="stylesheets/pixicon.css" rel="stylesheet"/>
+    <link href="assets/css/animations.min.css" media="all" rel="stylesheet" type="text/css"/>
+    <link href="images/favicon.ico" rel="shortcut icon"/>
+    <link href="images/apple-touch-icon.png" rel="apple-touch-icon"/>
+    <link href="images/apple-touch-icon-72x72.png" rel="apple-touch-icon" sizes="72x72"/>
+    <link href="images/apple-touch-icon-114x114.png" rel="apple-touch-icon" sizes="114x114"/>
+       
+    
+     
+<link href="multilingual.css?v=20261201-1" rel="stylesheet"/><link rel="stylesheet" href="qr.css"></head>
+<body>
+<div class="page" id="page">
+    <div class="lightbox-screen" id="lightbox-screen"></div>
+    <div class="hotline">
+    <div class="phonering-alo-phone phonering-alo-green phonering-alo-show" id="phonering-alo-phoneIcon">
+        <div class="phonering-alo-ph-circle"></div>
+        <div class="phonering-alo-ph-circle-fill"></div>
+        <div class="phonering-alo-ph-img-circle">
+            <a class="pps-btn-img" href="tel:+84 1900 234579" title="Contact:+84 1900 234579"> <img alt="Contact: +84 1900 234579" class="img-responsive" src="https://3.bp.blogspot.com/-jipOkVbgvtk/WPd_CdNwOoI/AAAAAAAAEn0/iYoBqhrSHWgSGDOiEvvEzTYa-khhJt9NACLcB/s1600/v8TniL3.png" width="50"/> </a>
+        </div>
+    </div>
+</div>
+     <div class="pixfort_normal_1" id="section_normal_1">
+        <div class="header_style pix_builder_bg" src="images/main/image-1.jpg" style="background-image: none; background-color: rgb(241, 194, 50); padding-top: 15px; padding-bottom: 10px; box-shadow: rgba(0, 0, 0, 0.15) 0px -3px 0px 0px inset; border-color: rgb(241, 194, 50); background-size: auto; background-attachment: scroll; outline-offset: -3px; background-repeat: repeat repeat;">
+            <div class="container">
+                <div class="sixteen columns"><nav aria-label="Language" class="language-switcher"><a aria-label="English" data-language="en" href="?lang=en" hreflang="en" lang="en"><img alt="" src="images/uploads/flag_en.png"/><span>English</span></a><a aria-label="中文" data-language="zh" href="?lang=zh" hreflang="zh" lang="zh"><img alt="" src="images/uploads/flag_cn.png"/><span>中文</span></a><a aria-label="日本語" data-language="ja" href="?lang=ja" hreflang="ja" lang="ja"><img alt="" src="images/uploads/flag_ja.png"/><span>日本語</span></a><a aria-label="한국어" data-language="ko" href="?lang=ko" hreflang="ko" lang="ko"><img alt="" src="images/uploads/flag_ko.png"/><span>한국어</span></a><a aria-label="Tiếng Việt" data-language="vi" href="?lang=vi" hreflang="vi" lang="vi"><img alt="" src="images/uploads/flag_vn.png"/><span>Tiếng Việt</span></a></nav></div>
+            </div>
+        </div>
+    </div>
+    <div class="header_nav_1 dark inter_3_bg pix_builder_bg" id="section_intro_3" src="images/uploads/1.png" style="background-image: linear-gradient(rgba(0, 0, 0, 0.00), rgba(0, 0, 0, 0.00)), url(builder/images/header3.jpg); background-color: rgb(68, 68, 68); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(255, 255, 255); background-size: cover, cover; background-attachment: scroll, fixed; outline-offset: -3px; background-repeat: repeat, repeat;">
+        <div class="header_style">
+            <div class="container">
+                <div class="sixteen columns firas2">
+                    <nav class="navbar navbar-white navbar-embossed navbar-lg pix_nav_1" role="navigation">
+                        <div class="containerss">
+                            <div class="navbar-header">
+                                <button class="navbar-toggle" data-target="#navbar-collapse-02" data-toggle="collapse" type="button">
+                                    <span class="sr-only" data-i18n="text_00">Toggle navigation</span>
+                                </button>
+                                              <img alt="" class="pix_nav_logo" src="images/uploads/1.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(255, 255, 255); width: 209px; height: 50px;"/> 
+                            </div>
+                            <div class="collapse navbar-collapse" id="navbar-collapse-02">
+                                <ul class="nav navbar-nav navbar-right"><li><a id="qr-menu" href="#verify">QR</a></li>
+                                    <li class="active propClone"><a data-i18n="text_01" href="#section_features_6" src="images/uploads/C3.jpg" style="color: #2a1a04; font-weight: bold; text-transform: none; font-size: 15px;">Apas Gold</a></li>
+                                    <li class="propClone"><a data-i18n="text_02" href="#section_normal_4_1" src="images/uploads/C3.jpg" style="color: #2a1a04; font-weight: bold; text-transform: none; font-size: 15px;">Production</a></li>
+                                    <li class="propClone"><a data-i18n="text_03" data-i18n-attrs="attr_040" href="#popup_en" src="images/uploads/C3.jpg" style="color: #2a1a04; font-weight: bold; text-transform: none; font-size: 15px;">Order Now</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="sixteen columns margin_bottom_30 padding_top_0">
+                <div class="twelve offset-by-two columns">
+                    <div class="center_text big_padding">
+                        <p class="big_title normal_text editContent" data-i18n="text_04" data-i18n-attrs="attr_045" style='color:#472d0a; font-size: 17px; line-height: 20px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>THE THOUSANDS-YEAR-OLD<br/>
+MIRACULOUS AGARWOOD REMEDY<br/>
+<img alt="" src="builder/images/apas.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 0px none rgb(127, 96, 0); width: 188px; height: 98px;"/> <br/>
+VIRUS PREVENTION  <br/>
+ANTI-AGING
+</p>
+                    </div>
+                </div>
+            </div>
+            <div class="center_text big_padding">
+                        <p class="big_title normal_text editContent" data-i18n="text_05" src="images/uploads/1.png" style='color: rgb(68, 68, 68); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>.</p> 
+            </div>
+        </div>
+    </div>
+     <div class="well pix_popup pop_style_1 pop_hidden light_gray_bg" data-i18n-attrs="attr_053" id="popup_en" style="display: none;">
+    <div class="center_text">
+        <div class="big_icon dark_red">
+            <span class="pi pixicon-clipboard2"></span>
+        </div>
+        <span class="editContent" style=""><h4 class="margin_bottom pix_text"><strong data-i18n="text_06"><img alt="" class="home_st" src="images/uploads/logo.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: px none rgb(68, 68, 68); width: 52px; height: 42px;"/>Order Form</strong></h4></span>
+		 <form class="pix_form" id="contact_form">
+            <div id="result"></div>
+			<div id="divName" style="color: red;text-align: left;font-size: 11px;"></div>
+            <input class="pix_text" data-i18n-attrs="attr_064" id="name" name="name" placeholder="Your Full Name *" type="text"/> 
+			<div id="divAddress" style="color: red;text-align: left;font-size: 11px;"></div>
+            <input class="pix_text" data-i18n-attrs="attr_066" id="address" name="address" placeholder="Address *" type="text"/>
+			<div id="divEmail" style="color: red;text-align: left;font-size: 11px;"></div>
+            <input class="pix_text" data-i18n-attrs="attr_068" id="email" name="email" placeholder="Email *" type="email"/>
+			<div id="divPhone" style="color: red;text-align: left;font-size: 11px;"></div>
+            <input class="pix_text" data-i18n-attrs="attr_070" id="numberPhone" name="numberPhone" placeholder="Your Phone Number *" type="text"/>
+            <div style="clear: both;">
+            <div data-i18n="text_07" data-i18n-attrs="attr_072" id="divBox" style="color: #5d5a5a;text-align: left;font-size: 13px;position: absolute;margin-left: 10px;margin-top: 10px;; font-weight:bold">Bottle</div>
+            <input class="pix_text" data-i18n-attrs="attr_073" id="numberBottles" name="numberBottles" readonly="" style="width: 190px;float:left;text-align:right" type="text"/>
+            <input data-i18n-attrs="attr_074" style="width: 40px;height: 41px;    float: left;" type="button" value="+"/>
+            <input data-i18n-attrs="attr_075" style="width: 40px;height: 41px;    float: left;" type="button" value="-"/>         
+            </div>
+            <div style="clear: both;">
+            <div data-i18n="text_08" data-i18n-attrs="attr_077" id="divBox" style="color: #5d5a5a;text-align: left;font-size: 13px;position: absolute;margin-left: 10px;margin-top: 10px; font-weight:bold">Set</div>
+            <input class="pix_text" data-i18n-attrs="attr_078" id="numberBox" name="numberBox" readonly="" style="width: 190px;float:left; text-align:right" type="text"/>
+            <input data-i18n-attrs="attr_079" style="width: 40px ;height: 41px;    float: left;" type="button" value="+"/>
+            <input data-i18n-attrs="attr_080" style="width: 40px;height: 41px;float:left" type="button" value="-"/>
+            </div>
+             <div style="clear: both;"><p data-i18n="text_09">Select 0 for free consultation</p></div>
+          <div>
+            <input class="pix_text" data-i18n-attrs="attr_084" id="numberTotal" name="numberTotal" placeholder="Total" readonly="" style="width: 240px;float:left;" type="text"/>
+			 <div data-i18n="text_10" data-i18n-attrs="attr_085" style="padding-top: 10px;font-weight: bold;">USD</div>
+			 </div>
+			 </form></div>
+            <span class="send_btn">
+                <button class="orange_bg submit_btn pix_text" data-i18n-attrs="attr_087" id="submit_btn_6">
+                    <span class="editContent" data-i18n="text_11" style="">Send Information</span>
+                </button>
+            </span>
+            <span class="pix_text"><span class="pix_note editContent" data-i18n="text_12" style="">HOTLINE +84 1900 234579</span></span>
+    </div>
+</div><section id="verify" aria-labelledby="qr-heading">
+<div class="qr-panel"><div><h2 id="qr-heading"></h2><p id="qr-help"></p>
+<form id="qr-form"><label for="qr-code" id="qr-label"></label><input id="qr-code" required maxlength="60" placeholder="APAS-DEMO-001" autocomplete="off" spellcheck="false"><button id="qr-check"></button><output id="qr-result" role="status" aria-live="polite"></output></form></div>
+<div class="qr-sample"><img id="qr-image" width="150" height="150" alt="APAS-DEMO-001 QR"><a id="qr-example"></a><code>APAS-DEMO-001</code></div></div></section><div class="pixfort_real_estate_4" id="section_real_estate_2">
+		<div class="page_style pix_builder_bg" data-i18n-attrs="attr_092" style='background-image: linear-gradient(rgba(138, 186, 86, 0) 100%, rgba(138, 186, 86, 0.3) 100%), url("builder/elements/images/main/bglogo.jpg"); background-color: rgba(0, 0, 0, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: cover, cover; background-attachment: scroll, fixed; outline-offset: -3px; background-repeat: repeat, no-repeat;'>
+			<div class="container">
+				<div class="sixteen columns">
+            		<div class="text_page">
+			        	<img alt="" class="home_st" src="images/uploads/LOGO-ROYAL-MAIN.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(68, 68, 68); width: 410px; height: 410px;"/>
+                    	<span class="editContent" style=""></span>
+			        	<p class="t2_style editContent" data-i18n="text_13" src="images/uploads/bao tang 1 copy.jpg" style='color: rgb(68, 68, 68); font-size: 18px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>The Best Agarwood Company of Vietnam - Vietnam Golden Agricultural Brand Award 2017</p>
+                    	<p class="button_website"><a data-i18n="text_14" data-i18n-attrs="attr_100" href="https://royalagarwood.vn/?lang=en" style="color:white; text-decoration: none;" target="blank">Website Royal Agarwood</a></p>
+             		</div>
+        		</div>
+			</div>
+		</div>
+	</div>
+<div class="pixfort_real_estate_4" id="section_real_estate_2">
+	<div class="light_gray_bg big_padding pix_builder_bg" src="images/uploads/3.jpg" style="background-image: none; background-color: rgb(191, 144, 0); padding-top: 0px; padding-bottom: 10px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: auto; background-attachment: scroll; outline-offset: -3px; background-repeat: repeat repeat;">
+		<div class="container">
+			<div class="sixteen columns">
+               <div align="center">
+			        	<img data-i18n-attrs="attr_106" src="images/uploads/Anh.png" style="padding: 40px 0px 20px 0px;"/>
+             	</div>
+            	<div class="text_page">
+			        	<img data-i18n-attrs="attr_108" src="images/uploads/kynam1.jpg" style=" padding: 10px 0px 10px 0px; width: 410px; height: 410px;"/>
+			        	<p class="t2_style editContent" data-i18n="text_15" style='color: rgb(120, 90, 35); font-size: 15px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>BODHIDHARMA AGARWOOD STATUE<br/>
+AT ROYALAGARWOOD MUSEUM<br/>
+			        	</p>
+             	</div>
+        	</div>
+		</div>
+	</div>
+</div>
+<div class="pixfort_hotel_5" id="section_hotel_6">
+        <div class="New_Latest_Off pix_builder_bg" style="outline-offset: -3px;">
+            <div class="container">
+                <div class="sixteen columns">
+                    <div class="eight columns alpha">
+                        <div class="video_style">
+                                <iframe allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" data-i18n-attrs="attr_118" frameborder="0" height="534" src="https://www.youtube.com/embed/nvEVY6PN2kM" width="949"></iframe>
+                        </div>
+                        </div>
+                        <div class="eight columns omega" style="text-align: center;">
+                            <img alt="" src="builder/images/apas2.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 0px none rgb(127, 96, 0); width: 113px; height: 65px;"/> <p></p>
+                        <p class="N2_style editContent" data-i18n="text_16" style="text-align: center;">1. Fashioned from the celestial essence of Agarwood, hailed as the "Wood of Gods" among connoisseurs.<br/>
+2. An esteemed elixir transcending epochs, revered by successive lineages of the Vietnamese royalty.<br/>
+3. Harmonizing age-old, exquisite agarwood with avant-garde methodologies of refinement.<br/>
+4. Potent antioxidants bolster the body's immunity against viral threats, enhancing vascular wellness, purifying the bloodstream, and rejuvenating vigor.<br/>
+5. Offered by the foremost connoisseur of Vietnamese agarwood.<br/>
+6. Its annual production remains profoundly limited due to the rarity of agarwood.<br/>
+7. Revered by discerning connoisseurs across both the United States and the European Union.</p>
+<p><img alt="" src="images/uploads/hinh3.jpg" style="width: 70%; height: 70%;"/></p>
+<p><img alt="" src="images/uploads/hopchat.png" style="width: 100%;"/></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+     <div class="" id="section_features_6">
+        <div class="big_padding pix_builder_bg" src="images/uploads/agar2.jpg" style="background-image: url(builder/elements/images/uploads/agar2.jpg); padding-top: 60px; padding-bottom: 60px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: auto; background-attachment: scroll; outline-offset: -3px; background-color: rgba(0, 0, 0, 0); background-repeat: repeat repeat;-webkit-background-size: cover;-moz-background-size: cover;-o-background-size: cover;background-size: cover;">
+            <div class="container">
+                <div class="sixteen columns">
+                    <div class="eight columns onethird_style alpha">
+                        <div class="f1_box pix_container">
+                            <div class="margin_bottom">
+                                <img alt="" class="feature_image pix_radius" src="images/uploads/apas bottle - present2.jpg" style="border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; border: 7px solid rgb(127, 96, 0); width: 440px; height: 440px;"/>
+                            </div>
+                            <div class="margin_bottom" style="width: 100%;">
+                                <span class="small_title bold_text" style="background-color: rgb(241, 194, 50);width: 100%;padding: 7px;">
+                                    <span class="editContent"><span class="pix_text" data-i18n="text_17" style='color: rgb(255, 255, 255); font-size: 14px; background-color: rgb(241, 194, 50); font-family: "Open Sans", sans-serif;'>
+01 APAS GOLD Bottle – USD 900 <br/>( including tax, shipping fee ... )</span></span>
+                                </span>
+                                <br/>
+                                <span class="editContent light_gray normal_text" style=""><span class="pix_text" data-i18n="text_18" style='color: rgb(238, 238, 238); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>
+30 softgels with a content of up to 25mg of rare natural agarwood powder</span></span>
+                            </div>
+                            <a class="pix_button pix_button_line white_border_button bold_text big_text btn_big" data-i18n-attrs="attr_149" href="#popup_en" style='color: rgb(255, 255, 255); font-size: 22px; font-family: "Open Sans", sans-serif; border-color: rgb(191, 144, 0); border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; border-bottom-left-radius: 3px; border-width: 0px; background-color: rgb(191, 144, 0);'>
+                            <i class="pi pixicon-paper"></i> 
+                            <span data-i18n="text_19" style="">ORDER</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="eight columns onethird_style alpha">
+                        <div class="f1_box pix_container">
+                            <div class="margin_bottom">
+                                <img alt="" class="feature_image" src="images/uploads/apas bottle - present.jpg" style="border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; border: 7px solid rgb(127, 96, 0); width: 440px; height: 440px;"/>
+                            </div>
+                            <div class="margin_bottom" style="width: 100%;">
+                                <span class="small_title bold_text" style="background-color: rgb(241, 194, 50);width: 100%;padding: 7px;">
+                                    <span class="editContent" style="width: 100%;"><span class="pix_text" data-i18n="text_20" style='color: rgb(255, 255, 255); font-size: 14px; background-color: rgb(241, 194, 50); font-family: "Open Sans", sans-serif;'>
+01 APAS GOLD Set - 3 Bottle – USD 2.500 <br/>( including tax, shipping fee ... )</span></span>
+                                </span>
+                                <br/>
+                                <span class="editContent light_gray normal_text" style="width: 100%;">
+                                    <span class="pix_text" data-i18n="text_21" style='color: rgb(238, 238, 238); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>
+                                         Premium gift box with 3 bottles of APAS GOLD
+                                    </span>
+                                </span>
+                            </div>
+                            <div><a class="pix_button pix_button_line white_border_button bold_text big_text btn_big" data-i18n-attrs="attr_165" href="#popup_en" style='color: rgb(255, 255, 255); font-size: 22px; font-family: "Open Sans", sans-serif; border-color: rgb(191, 144, 0); border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; border-bottom-left-radius: 3px; border-width: 0px; background-color: rgb(191, 144, 0);'>
+                            <i class="pi pixicon-paper"></i> 
+                            <span data-i18n="text_22" style="">ORDER</span>
+                            </a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><div class="pixfort_real_estate_4" id="section_real_estate_2">
+		<div class="page_style pix_builder_bg" data-i18n-attrs="attr_169" src="images/uploads/agar2.jpg" style='background-image: linear-gradient(rgba(138, 186, 86, 0) 100%, rgba(138, 186, 86, 0.3) 100%), url("builder/elements/images/main/bglogo.jpg"); background-color: rgba(0, 0, 0, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: cover, cover; background-attachment: scroll, fixed; background-repeat: repeat, no-repeat;'>
+			<div class="container">
+				<div class="sixteen columns">
+            		<div class="text_page">
+			        	<img alt="" class="home_st" src="images/uploads/agar.jpg" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(68, 68, 68); width: 410px; height: 410px;"/>
+                    	<span class="editContent" style=""></span>
+			        	<p class="t2_style editContent" data-i18n="text_23" src="images/uploads/bao tang 1 copy.jpg" style='color: rgb(68, 68, 68); font-size: 18px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>"...the most important is kalambak. This is the real Agarwood, which is the best type of Agarwood of all types. The best quality Kalambak is in Champa ( Middle of Vietnam)"-Tomé Pires (1465-1524) <br/></p>
+                    	<span class="gethouse_btn editContent"></span>
+             		</div>
+        		</div>
+			</div>
+		</div>
+	</div>
+	<div class="pixfort_normal_1" id="section_normal_4_1">
+        <div class="m6_style pix_builder_bg" style="background-image: none; background-color: rgb(191, 144, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: auto; background-attachment: scroll; outline-offset: -3px; background-repeat: repeat repeat;">
+            <div class="container">
+                <div class="sixteen columns">
+                    <div class="eight columns alpha">
+                        <div class="gtext_style">
+                            <p class="t1_style editContent" data-i18n="text_24">Natural product</p>
+                            <p class="t2_style editContent" data-i18n="text_25" data-i18n-attrs="attr_185" src="images/uploads/bao tang 1 copy.jpg" style='color: rgb(0, 0, 0); font-size: 20px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>Based on a traditional remedy from Nguyễn dynasty royal medical service</p>
+                            <p class="t3_style editContent" data-i18n="text_26" style='color: rgb(238, 238, 238); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>Rare natural agarwood essence, red pine essential oil, and precious herbs of the southern land are made to ensure the value of Apas Gold.</p>
+                        </div>
+                    </div>
+                    <div class="eight columns omega">
+                        <img alt="" class="img_style" src="images/uploads/RA5.jpg" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(68, 68, 68); width: 450px; height: 450px;"/>
+                    </div>
+                </div>
+	       </div>
+        </div>
+    </div>
+    <div class="pixfort_normal_1" id="section_normal_4_2">
+        <div class="m6_style pix_builder_bg" style="background-image: none; background-color: rgb(191, 144, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: auto; background-attachment: scroll; background-repeat: repeat repeat;">
+            <div class="container">
+                <div class="sixteen columns">
+                    <div class="eight columns alpha">
+                        <img alt="" class="img_style" src="images/uploads/RA6.jpg" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(68, 68, 68); width: 450px; height: 450px;padding-bottom: 20px;"/>
+                    </div>
+                    <div class="eight columns omega">
+                        <div class="gtext_style">
+                            <p class="t1_style editContent" data-i18n="text_27">Modern technology</p>
+                            <p class="t2_style editContent" data-i18n="text_28" data-i18n-attrs="attr_198" src="images/uploads/bao tang 1 copy.jpg" style='color: rgb(0, 0, 0); font-size: 20px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>French production lines and experts</p>
+                            <p class="t3_style editContent" data-i18n="text_29" style='color: rgb(238, 238, 238); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>Apas Gold is manufactured by a leading pharmaceutical factory in Vietnam with an experienced team of international engineers and pharmacists.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="" id="section_features_2">  
+        <div class="light_gray_bg big_padding pix_builder_bg" style="outline-offset: -3px;">
+            <div class="container">
+                <div class="sixteen columns">
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon green_1">
+                                <span class="pi pixicon-lifesaver" id="ui-id-1" style="color: rgb(241, 194, 50); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="small_title bold_text"><span class="editContent" data-i18n="text_30" style="">Traditional</span></span><br/>
+                                <span class="editContent light_gray" style=""><span class="pix_text" data-i18n="text_31">Comprehensive health effects from traditional Vietnamese remedies trusted by generations of royal physicians</span></span>
+                            </div>
+                        </div>
+                    </div>
+<div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon green_1">
+                                <span class="pi pixicon-disc" id="ui-id-3" style="color: rgb(241, 194, 50); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="small_title bold_text"><span class="editContent" style=""><span class="pix_text" data-i18n="text_32">Security Guard</span></span></span><br/>
+                                <span class="editContent light_gray" style=""><span class="pix_text" data-i18n="text_33">Supports additional antioxidants, anti-virus to prevent illness,  help to reduce cholesterol, reduce the risk of atherosclerosis due to high blood cholesterol.</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon green_1">
+                                <span class="pi pixicon-heart" id="ui-id-2" src="images/uploads/bao tang 1 copy.jpg" style="color: rgb(241, 194, 50); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="small_title bold_text"><span class="editContent" data-i18n="text_34" style="">Fountain of Youth</span></span><br/>
+                                <span class="editContent light_gray" style=""><span class="pix_text" data-i18n="text_35">Agarwood essences have the ability to regenerate cells and anti-aging. The younger the body, the more effectively it resists diseases.</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon green_1">
+                                <span class="pi pixicon-diamond" id="ui-id-4" style="color: rgb(241, 194, 50); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="small_title bold_text"><span class="editContent" style=""><span class="pix_text" data-i18n="text_36">Daily Happiness</span></span></span><br/>
+                                <span class="editContent light_gray" style=""><span class="pix_text" data-i18n="text_37">Suitable for all ages ( older than 6 years old ). Whole Health for Your Whole Family for Your Whole Lives. 
+</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="pixfort_real_estate_4" id="section_real_estate_2">
+		<div class="page_style pix_builder_bg" data-i18n-attrs="attr_247" style='background-image: linear-gradient(rgba(138, 186, 86, 0) 100%, rgba(138, 186, 86, 0.3) 100%), url("builder/elements/images/main/bglogo.jpg"); background-color: rgba(0, 0, 0, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: cover, cover; background-attachment: scroll, fixed; outline-offset: -3px; background-repeat: repeat, no-repeat;'>
+			<div class="container">
+				<div class="sixteen columns">
+            		<div class="text_page">
+			        	<img alt="" class="home_st" src="images/uploads/bao tang 1 copy.jpg" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(68, 68, 68); width: 410px; height: 410px;"/>
+                    	<span class="editContent" style=""></span>
+			        	<p class="t2_style editContent" data-i18n="text_38" src="images/uploads/bao tang 1 copy.jpg" style='color: rgb(68, 68, 68); font-size: 18px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>"Visit the RoyalAgawood Museum to truly enjoy the Art of Incense" - People Newspaper, May 2019.<br/></p>
+                    	<span class="gethouse_btn editContent"></span>
+             		</div>
+        		</div>
+			</div>
+		</div>
+	</div>
+    <div class="" id="section_features_5">
+        <div class="light_gray_bg big_padding pix_builder_bg" src="images/uploads/3.jpg" style="background-image: none; background-color: rgb(191, 144, 0); padding-top: 60px; padding-bottom: 60px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: auto; background-attachment: scroll; outline-offset: -3px; background-repeat: repeat repeat;">
+            <div class="container">
+                <div class="sixteen columns">
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon light_blue">
+                                <span class="pi pixicon-world" id="ui-id-1" style="color: rgb(19, 79, 92); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="normal_title bold_text"><span class="editContent" style=""><span class="pix_text" data-i18n="text_39" style='color: rgb(243, 243, 243); font-size: 30px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>+5 <br/>
+Countries</span></span></span><br/>
+                                <span class="editContent normal_text light_gray" style=""><span class="pix_text" data-i18n="text_40" style='color: rgb(68, 68, 68); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>US, EU, Korea, Japan, Vietnam and more</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon orange">
+                                <span class="pi pixicon-profile-female" id="ui-id-2" style="color: rgb(118, 47, 1); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="normal_title bold_text"><span class="editContent" style=""><span class="pix_text" data-i18n="text_41" style='color: rgb(243, 243, 243); font-size: 30px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>+30K <br/>Customers</span></span></span><br/>
+                                <span class="editContent normal_text light_gray" style=""><span class="pix_text" data-i18n="text_42" style='color: rgb(68, 68, 68); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>to all ages around the world</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon green_1">
+                                <span class="pi pixicon-edit" id="ui-id-3" style="color: rgb(49, 82, 7); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="normal_title bold_text"><span class="editContent" style=""><span class="pix_text" data-i18n="text_43" style='color: rgb(243, 243, 243); font-size: 30px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>+100K <br/>
+Sales  
+</span></span></span><br/>
+                                <span class="editContent normal_text light_gray" style=""><span class="pix_text" data-i18n="text_44" style='color: rgb(68, 68, 68); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>by many distribution channels</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="four columns onethird_style alpha">
+                        <div class="f1_box">
+                            <div class="big_icon dark_yellow">
+                                <span class="pi pixicon-head" id="ui-id-4" style="color: rgb(116, 73, 3); font-size: 80px; background-color: rgba(0, 0, 0, 0);"></span>
+                            </div>
+                            <div class="center_text">
+                                <span class="normal_title bold_text"><span class="editContent" style=""><span class="pix_text" data-i18n="text_45" style='color: rgb(243, 243, 243); font-size: 30px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>+ 100%<br/>
+Satisfaction
+</span></span></span><br/>
+                                <span class="editContent normal_text light_gray" style=""><span class="pix_text" data-i18n="text_46" style='color: rgb(68, 68, 68); font-size: 16px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>feedback on Apas Gold</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><div class="pixfort_real_estate_4" id="section_real_estate_2">
+		<div class="page_style pix_builder_bg" data-i18n-attrs="attr_309" style='background-image: linear-gradient(rgba(138, 186, 86, 0) 100%, rgba(138, 186, 86, 0.3) 100%), url("builder/elements/images/main/bglogo.jpg"); background-color: rgba(0, 0, 0, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(68, 68, 68); background-size: cover, cover; background-attachment: scroll, fixed; outline-offset: -3px; background-repeat: repeat, no-repeat;'>
+			<div class="container">
+				<div class="sixteen columns">
+            		<div class="text_page">
+			        	<img alt="" class="home_st" src="images/uploads/TH.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(68, 68, 68); width: 410px; height: 410px;"/>
+                    	<span class="editContent" style=""></span>
+			        	<p class="t2_style editContent" data-i18n="text_47" src="images/uploads/bao tang 1 copy.jpg" style='color: rgb(68, 68, 68); font-size: 18px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>" Agarwood Vietnam is the best, ... Vietnam is also as the source of the world now and in the future, because it is a medicine and also a first-grade perfume that cannot be replaced " - The First International Conference on Agarwood, HCMC Nov 2003.<br/>
+                    	<span class="gethouse_btn editContent"></span>
+             		</p></div>
+        		</div>
+			</div>
+		</div>
+	</div>
+    <div class="pixfort_pix_slider pix_builder_bg" id="section_slider" style="outline-offset: -3px;">
+        <div class="container">
+            <div data-i18n="text_48" style="padding: 10px 0px 30px 0px;text-align: center;font-size: 30px;font-weight: bold;">CERTIFICATION</div>
+            <div class="sixteen columns">
+                <div class="carousel slide" data-interval="false" id="myCarousel">    					
+                    <ol class="carousel-indicators">
+                        <li class="active" data-slide-to="0" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="1" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="2" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="3" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="4" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="5" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="6" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="7" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="8" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="9" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="10" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="12" data-target="#myCarousel"></li>
+                        <li class="" data-slide-to="13" data-target="#myCarousel"></li>
+                    </ol>
+                    <div class="carousel-inner" style="width: 100%; background: #ffffff;">
+                        <div class="item active">
+                            <img alt="" src="images/uploads/SL_1.jpg" style="border-top-left-radius: 6px;border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_2.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%;"/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_3.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_4.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_5.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_6.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_7.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_8.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_9.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                         <div class="item">
+                            <img alt="" src="images/uploads/SL_10.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%; "/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_12.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%;"/>
+                        </div>
+                        <div class="item">
+                            <img alt="" src="images/uploads/SL_13.jpg" style="border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; border: 1px none rgb(68, 68, 68); width: 100%;"/>
+                        </div>
+                    </div>
+                    <a class="left carousel-control fui-arrow-left" data-slide="prev" href="#myCarousel"></a>
+                    <a class="right carousel-control fui-arrow-right" data-slide="next" href="#myCarousel"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+        <div class="dark pix_builder_bg" id="section_call_2_dark" src="images/uploads/3.jpg" style="background-image: none; background-color: rgb(191, 144, 0); padding-top: 0px; padding-bottom: 0px; box-shadow: none; border-color: rgb(255, 255, 255); background-size: auto; background-attachment: scroll; outline-offset: -3px; background-repeat: repeat repeat;">
+        <div class="footer3">
+            <div class="container">
+                <div class="ten columns alpha offset-by-three">
+                    <div class="content_div center_text">
+                        <div class="margin_bottom_30 orange">
+                            <i class="pi title_56 pixicon-inbox" id="ui-id-8" src="images/uploads/3.jpg" style="color: rgb(127, 96, 0); font-size: 56px; background-color: rgba(0, 0, 0, 0);"></i> 
+                        </div>
+                        <div class="margin_bottom_30">
+                            <p class="big_title bold_text editContent" data-i18n="text_49" style='color: rgb(243, 243, 243); font-size: 48px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>Visit Our Shop</p>
+                            <p class="bold_text light_gray center_text editContent" data-i18n="text_50" src="images/uploads/3.jpg" style='color: rgb(127, 96, 0); font-size: 18px; background-color: rgba(0, 0, 0, 0); font-family: "Open Sans", sans-serif;'>HOTLINE +84 1900234579</p>
+                        </div>
+                        <a class="pix_button pix_button_line bold_text orange btn_big" data-i18n-attrs="attr_374" href="#popup_en" src="images/uploads/1.png" style='color: rgb(241, 194, 50); font-size: 18px; font-family: "Open Sans", sans-serif; border-color: rgb(255, 217, 102); border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; border-bottom-left-radius: 3px; border-width: 0px; background-color: rgb(127, 96, 0);'>
+                            <span data-i18n="text_51" style="">ORDER APAS GOLD</span>
+                        </a>    
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><div class="pix_builder_bg dark" id="section_footer_4_dark" style="outline-offset: -3px;">
+        <div class="footer3">
+            <div class="container">
+                <div class="six columns alpha offset-by-five">
+                    <div class="content_div center_text">
+                        <img alt="" class="pix_footer_logo" src="images/uploads/1.png" style="border-top-left-radius: 0px; border-top-right-radius: 0px; border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: 1px none rgb(255, 255, 255); width: 257px; height: 54px;"/>                
+                        <p class="small_text light_gray center_text editContent" data-i18n="text_52">WWW.ROYALAGARWOOD.VN</p>
+                        <p class="small_text light_gray center_text editContent" data-i18n="text_53">Road 2 . Nha Trang. Viet Nam</p>
+                        <p class="small_text light_gray center_text editContent" data-i18n="text_54">All rights reserved Copyright 2020<br/>
+ApasGold by RoyalAgarwood</p>
+                        <ul class="bottom-icons center_text big_title">
+                            <li><a class="pi normal_gray pixicon-ellipsis" href="#fakelink" id="ui-id-1" style="color: rgb(127, 96, 0); font-size: 32px; background-color: rgba(0, 0, 0, 0);"></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="languages.js?v=20261201-1"></script><script src="multilingual.js?v=20261201-1"></script><script src="js-files/jquery-3.3.1.min.js" type="text/javascript"></script>
+<script type="text/javascript">
+    jQuery.browser = {};
+    (function () {
+        jQuery.browser.msie = false;
+        jQuery.browser.version = 0;
+        if (navigator.userAgent.match(/MSIE ([0-9]+)./)) {
+            jQuery.browser.msie = true;
+            jQuery.browser.version = RegExp.$1;
+        }
+    })();
 </script>
-</html>
+<script src="js-files/jquery.easing.1.3.js" type="text/javascript"></script>
+<script src="js-files/jquery.common.min.js" type="text/javascript"></script>
+<script src="js-files/ticker.js" type="text/javascript"></script>
+<script src="js-files/custom1.js" type="text/javascript"></script>
+<script src="assets/js/appear.min.js" type="text/javascript"></script>
+<script src="js-files/jquery.ui.touch-punch.min.js"></script>
+<script src="js-files/bootstrap.min.js"></script>
+<script src="js-files/bootstrap-switch.js"></script>
+<script src="js-files/custom3.js" type="text/javascript"></script>
+<script src="assets/js/appear.min.js" type="text/javascript"></script>
+<script src="assets/js/animations.js" type="text/javascript"></script>
+<script src="qr.js"></script></body></html>

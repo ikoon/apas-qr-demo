@@ -1,0 +1,9 @@
+#verify{background:#f6f1e5;color:#3e3021;padding:clamp(28px,5vw,64px) 18px;scroll-margin:12px;text-align:left}
+.qr-panel{width:min(850px,100%);margin:auto;display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:center;background:white;border:1px solid #d8cca9;border-radius:10px;padding:clamp(18px,4vw,36px);box-sizing:border-box}
+#verify h2{font-size:26px;line-height:1.3;color:#423419;margin:0 0 10px}
+#verify p,#verify label,#verify output{font-size:16px;line-height:1.5}
+#verify label,#verify output,#verify code{display:block}
+#verify input,#verify button{box-sizing:border-box;width:100%;padding:10px 12px;min-height:44px;font:inherit;border-radius:4px}
+#verify button{color:white;background:#664b20;border:0;cursor:pointer;margin:8px 0}
+.qr-sample{text-align:center}.qr-sample img,.qr-sample a{display:block;margin:0 auto 6px}.qr-sample a,#qr-menu{color:#674c1b!important;font-weight:bold}
+@media(max-width:620px){.qr-panel{grid-template-columns:1fr}}
